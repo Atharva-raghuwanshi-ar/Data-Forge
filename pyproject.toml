@@ -1,0 +1,17 @@
+[project]
+name = "dbt-walmart"
+version = "0.1.0"
+description = "End-to-end Walmart data engineering pipeline using Databricks, PySpark, dbt, Airflow and AWS S3"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "airflow-operators>=0.11.0",
+    "apache-airflow>=3.4.0",
+    "databricks-sdk>=0.47.0",
+    "dbt-core>=1.12.8",
+    "dbt-databricks>=1.10.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"

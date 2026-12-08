@@ -1,0 +1,33 @@
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/profiles.yml
+.databrickscfg
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Airflow
+airflow/logs/
+airflow/config/airflow.cfg
+airflow/airflow.db
+
+# DBT
+**/target/
+**/dbt_packages/
+**/logs/
+
+# IDE and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# dbt local user metadata
+**/.user.yml
