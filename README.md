@@ -1,252 +1,202 @@
-\# Walmart End-to-End Data Engineering Pipeline
-
-
-
-An end-to-end data engineering project demonstrating incremental data ingestion, lakehouse transformations, orchestration, and cloud data exports using Databricks, Delta Lake, dbt, Apache Airflow, and AWS S3.
-
-
-
-\## Architecture
-
-
-
-\*\*Neon PostgreSQL → Databricks → Delta Lake → dbt → Airflow → AWS S3\*\*
-
-
-
-\### Technology Stack
-
-
-
-\- \*\*Source database:\*\* Neon PostgreSQL
-
-\- \*\*Processing:\*\* Databricks, PySpark
-
-\- \*\*Storage:\*\* Delta Lake
-
-\- \*\*Transformation:\*\* dbt Core, dbt-databricks
-
-\- \*\*Orchestration:\*\* Apache Airflow
-
-\- \*\*Cloud storage:\*\* AWS S3
-
-\- \*\*Python tooling:\*\* Python, uv, Docker
-
-
-
-\## Pipeline Workflow
-
-
-
-\### 1. Incremental Data Ingestion
-
-
-
-\- Extracts data from Neon PostgreSQL using JDBC.
-
-\- Uses `updated\_timestamp` as the incremental cursor.
-
-\- Maintains processing watermarks in a Delta control table.
-
-\- Performs UPSERT operations using Delta Lake `MERGE`.
-
-\- Uses primary keys to match existing records and insert new records.
-
-
-
-\### 2. Medallion Architecture
-
-
-
-Organizes data into multiple layers:
-
-
-
-\- \*\*Bronze:\*\* Raw ingested data stored as Delta tables.
-
-\- \*\*Silver Technical:\*\* Data cleaning, type casting, and technical transformations using dbt.
-
-\- \*\*Silver Business:\*\* Business-oriented transformations and One Big Table (OBT).
-
-\- \*\*Gold:\*\* Analytical fact and dimension models.
-
-
-
-\### 3. Data Quality and Historical Tracking
-
-
-
-\- Uses dbt tests to validate transformed data.
-
-\- Implements dbt snapshots for historical tracking of dimension records.
-
-\- Uses source freshness checks as part of the orchestration workflow.
-
-
-
-\### 4. Workflow Orchestration
-
-
-
-Apache Airflow coordinates the pipeline:
-
-
-
-1\. Trigger Databricks ingestion job.
-
-2\. Wait for ingestion completion.
-
-3\. Run source freshness checks.
-
-4\. Execute Silver transformations and tests.
-
-5\. Build Gold models and snapshots.
-
-6\. Trigger the Gold-to-S3 export workflow.
-
-7\. Wait for the export workflow to complete.
-
-
-
-\### 5. Gold-to-S3 Export
-
-
-
-\- Connects to the Databricks SQL Warehouse.
-
-\- Extracts Gold tables using the Databricks SQL Connector.
-
-\- Converts query results into Parquet using PyArrow.
-
-\- Uploads Parquet files to AWS S3 using Boto3.
-
-\- Uses stable table-specific S3 paths and overwrites existing exports.
-
-
-
-\### 6. Export Validation
-
-
-
-\- Compares Databricks Gold row counts against exported Parquet row counts.
-
-\- Validates all six exported tables.
-
-\- Fails the export workflow when validation does not pass.
-
-
-
-\## Gold Tables
-
-
-
-| Table | Description |
-
-|---|---|
-
-| dim\_customers | Customer dimension |
-
-| dim\_employees | Employee dimension |
-
-| dim\_orders | Order dimension |
-
-| dim\_products | Product dimension |
-
-| dim\_stores | Store dimension |
-
-| fact\_orders | Order-level fact data |
-
-
-
-\## Repository Structure
-
-
-
-```text
-
-DBT\_Walmart/
-
-├── airflow/
-
-│   ├── dags/
-
-│   ├── scripts/
-
-│   ├── Dockerfile
-
-│   ├── docker-compose.yaml
-
-│   └── requirements.txt
-
-├── src/
-
-├── walmart\_project/
-
-│   ├── models/
-
-│   │   ├── silver\_t/
-
-│   │   ├── silver\_b/
-
-│   │   └── gold/
-
-│   ├── macros/
-
-│   ├── snapshots/
-
-│   └── tests/
-
-├── .gitignore
-
-├── pyproject.toml
-
-└── README.md
-
+# 🚀 DataForge
+### End-to-End Data Engineering Pipeline
+
+**Building an end-to-end lakehouse pipeline — from incremental ingestion to cloud-based analytical data exports.**
+
+DataForge is a hands-on data engineering project built around **Neon PostgreSQL, Databricks, PySpark, Delta Lake, dbt, Apache Airflow, and AWS S3**.
+
+It demonstrates how raw operational data can be ingested incrementally, transformed through a medallion architecture, orchestrated, and delivered as analytics-ready Parquet datasets.
+
+---
+
+## 🛠️ Tech Stack
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Databricks](https://img.shields.io/badge/Databricks-FF3621?style=for-the-badge&logo=databricks&logoColor=white)
+![Apache Spark](https://img.shields.io/badge/Apache%20Spark-E25A1C?style=for-the-badge&logo=apachespark&logoColor=white)
+![Delta Lake](https://img.shields.io/badge/Delta%20Lake-003366?style=for-the-badge&logo=delta&logoColor=white)
+![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge&logo=dbt&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-017CEE?style=for-the-badge&logo=apacheairflow&logoColor=white)
+![AWS S3](https://img.shields.io/badge/AWS%20S3-569A31?style=for-the-badge&logo=amazons3&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    A["Neon PostgreSQL<br/>Source Database"] --> B["Databricks + PySpark<br/>JDBC Incremental Ingestion"]
+    B --> C["Delta Lake<br/>Bronze Layer"]
+    C --> D["dbt<br/>Silver Technical"]
+    D --> E["dbt<br/>Silver Business"]
+    E --> F["dbt<br/>Gold Layer"]
+    F --> G["Databricks SQL Warehouse"]
+    G --> H["PyArrow + Boto3"]
+    H --> I["AWS S3<br/>Parquet Exports"]
+
+    J["Apache Airflow"] -.-> B
+    J -.-> D
+    J -.-> E
+    J -.-> F
+    J -.-> H
+    J -.-> I
 ```
 
+---
 
+## ⚙️ Pipeline Workflow
 
-\## Configuration
+### 1. Incremental Data Ingestion
 
+**Neon PostgreSQL → Databricks → Delta Lake**
 
+- Extracts source data using JDBC.
+- Uses `updated_timestamp` as the incremental cursor.
+- Maintains processing watermarks in a Delta control table.
+- Implements idempotent ingestion using primary keys and Delta Lake `MERGE`.
+- Performs UPSERT operations using `whenMatchedUpdateAll()` and `whenNotMatchedInsertAll()`.
 
-Credentials and environment-specific configuration are intentionally excluded from version control.
+### 2. Medallion Architecture
 
+| Layer | Implementation | Purpose |
+|---|---|---|
+| 🥉 Bronze | Delta Lake | Raw ingested source data |
+| 🥈 Silver Technical | dbt | Cleaning, type casting and technical transformations |
+| 🥈 Silver Business | dbt | Business transformations and One Big Table (OBT) |
+| 🥇 Gold | dbt | Analytical fact and dimension models |
 
+### 3. Data Quality & Historical Tracking
 
-Configure the required local environment variables and dbt profile separately before running the pipeline.
+- Implements dbt data tests for transformation validation.
+- Uses dbt snapshots to maintain historical dimension records.
+- Executes source freshness checks during orchestration.
 
+### 4. Workflow Orchestration
 
+**Apache Airflow coordinates the end-to-end pipeline.**
 
-Never commit `.env`, `profiles.yml`, Databricks tokens, database passwords, or AWS credentials.
+1. Trigger the Databricks ingestion job.
+2. Monitor ingestion until completion.
+3. Execute source freshness checks.
+4. Run Silver Technical transformations and tests.
+5. Run Silver Business transformations and tests.
+6. Build Gold models and snapshots.
+7. Trigger the Gold-to-S3 export DAG.
+8. Wait for export completion.
 
+### 5. Gold-to-S3 Data Export
 
+- Connects to the Databricks SQL Warehouse using the Databricks SQL Connector.
+- Extracts Gold datasets.
+- Converts query results into Parquet using PyArrow.
+- Uploads Parquet files to AWS S3 using Boto3.
+- Uses stable table-specific S3 paths and overwrites existing exports.
 
-\## Running the Project
+### 6. Export Validation
 
+**Data consistency is verified after export.**
 
+- Compares Databricks Gold row counts against S3 Parquet row counts.
+- Validates all six exported tables.
+- Fails the export workflow if validation does not pass.
 
-1\. Configure Neon PostgreSQL and Databricks connectivity.
+---
 
-2\. Configure the dbt profile locally.
+## 📊 Gold Data Models
 
-3\. Configure the required Airflow environment variables.
+The Gold layer contains six analytical datasets:
 
-4\. Start the Airflow services using Docker Compose.
+| Model | Description |
+|---|---|
+| `dim_customers` | Customer dimension |
+| `dim_employees` | Employee dimension |
+| `dim_orders` | Order dimension |
+| `dim_products` | Product dimension |
+| `dim_stores` | Store dimension |
+| `fact_orders` | Order-level fact dataset |
 
-5\. Trigger the main Airflow DAG.
+---
 
-6\. Monitor ingestion, transformations, exports, and validation in the Airflow UI.
+## 📁 Repository Structure
 
+```text
+Data-Forge/
+│
+├── airflow/
+│   ├── dags/
+│   │   ├── orchestrate.py
+│   │   ├── gold_to_s3_dag.py
+│   │   ├── export_gold_to_s3.py
+│   │   └── verify_gold_s3.py
+│   │
+│   ├── scripts/
+│   ├── Dockerfile
+│   ├── docker-compose.yaml
+│   └── requirements.txt
+│
+├── walmart_project/
+│   ├── models/
+│   │   ├── silver_t/
+│   │   ├── silver_b/
+│   │   └── gold/
+│   │
+│   ├── macros/
+│   ├── snapshots/
+│   └── tests/
+│
+├── src/
+├── pyproject.toml
+├── uv.lock
+└── README.md
+```
 
+---
 
-\## Project Scope
+## 🔐 Configuration & Setup
 
+Credentials and environment-specific configuration are excluded from version control.
 
+Before running the project, configure:
 
-This is a portfolio and hands-on learning project developed using a local Airflow Docker environment, Databricks, Neon PostgreSQL, and AWS S3. It demonstrates an end-to-end pipeline workflow; it is not presented as a production deployment.
+- Neon PostgreSQL connection details.
+- Databricks workspace host and access token.
+- Databricks SQL Warehouse connection details.
+- AWS access credentials and region.
+- Local dbt profile.
+- Airflow environment variables.
 
+**Never commit `.env`, `profiles.yml`, Databricks tokens, database passwords, or AWS credentials.**
 
+### Running Locally
 
+1. Configure the required database, Databricks, and AWS connections.
+2. Configure the local dbt profile.
+3. Set up the Airflow environment variables.
+4. Start the Airflow services using Docker Compose.
+5. Trigger the main Airflow DAG.
+6. Monitor ingestion, transformations, exports, and validation through the Airflow UI.
 
+---
 
+## 🎯 Project Highlights
+
+- Incremental ingestion with watermark-based processing.
+- Idempotent data loading using Delta Lake MERGE.
+- Medallion architecture implementation.
+- dbt transformations, tests, and snapshots.
+- Multi-DAG orchestration using Apache Airflow.
+- Databricks-to-S3 Parquet exports.
+- Automated row-count validation.
+
+---
+
+## 📌 Project Scope
+
+DataForge is a portfolio and hands-on engineering project developed using a local Airflow Docker environment, Databricks, Neon PostgreSQL, and AWS S3.
+
+It demonstrates an end-to-end data engineering workflow and is not presented as a production deployment.
+
+---
+
+**Built with curiosity, engineered with data.** ⚡
