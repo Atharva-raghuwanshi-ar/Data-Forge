@@ -51,42 +51,43 @@ flowchart TD
 
 **Main DAG — End-to-End Orchestration**
 
-
+![Main Airflow DAG](docs/screenshots/airflow-main-dag.png)
 
 **Gold-to-S3 Export DAG**
 
-
+![Gold to S3 Export](docs/screenshots/airflow-s3-export.png)
 
 **Airflow DAG Overview**
 
-
+![Airflow DAG Overview](docs/screenshots/airflow-dag-overview.png)
 
 ### 2. Databricks — Data Ingestion and Lakehouse
 
 **Incremental Ingestion Job Runs**
 
-
+![Databricks Ingestion Job](docs/screenshots/databricks-ingestion-job-runs.png)
 
 **Bronze Layer — Raw Ingested Tables**
 
-
+![Databricks Bronze Tables](docs/screenshots/databricks-bronze-tables.png)
 
 **Gold Layer — Analytical Tables**
 
-
+![Databricks Gold Tables](docs/screenshots/databricks-gold-tables.png)
 
 **Neon-to-Bronze Incremental Ingestion Notebook**
 
-
+![Databricks Notebook Execution](docs/screenshots/databricks-notebook-execution.png)
 
 ### 3. AWS S3 — Gold Data Exports
 
 **Gold Export Structure in S3**
 
-
+![AWS S3 Gold Exports](docs/screenshots/aws-s3-gold-exports.png)
 
 **Parquet Files in S3**
 
+![AWS S3 Parquet Details](docs/screenshots/aws-s3-parquet-details.png)
 
 
 ---
