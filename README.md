@@ -45,6 +45,23 @@ flowchart TD
 
 ---
 
+## 📸 Pipeline Execution
+
+### Main Airflow DAG — End-to-End Orchestration
+
+![Main Airflow DAG](docs/screenshots/airflow-main-dag.png)
+
+### Gold-to-S3 Export DAG
+
+![Gold to S3 Export](docs/screenshots/airflow-s3-export.png)
+
+### Airflow DAG Overview
+
+![Airflow DAG Overview](docs/screenshots/airflow-dag-overview.png)
+
+
+---
+
 ## ⚙️ Pipeline Workflow
 
 ### 1. Incremental Data Ingestion
