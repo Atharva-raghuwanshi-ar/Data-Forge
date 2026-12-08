@@ -45,19 +45,48 @@ flowchart TD
 
 ---
 
-## 📸 Pipeline Execution
+## 📸 Pipeline Execution Evidence
 
-### Main Airflow DAG — End-to-End Orchestration
+### 1. Apache Airflow — Pipeline Orchestration
 
-![Main Airflow DAG](docs/screenshots/airflow-main-dag.png)
+**Main DAG — End-to-End Orchestration**
 
-### Gold-to-S3 Export DAG
 
-![Gold to S3 Export](docs/screenshots/airflow-s3-export.png)
 
-### Airflow DAG Overview
+**Gold-to-S3 Export DAG**
 
-![Airflow DAG Overview](docs/screenshots/airflow-dag-overview.png)
+
+
+**Airflow DAG Overview**
+
+
+
+### 2. Databricks — Data Ingestion and Lakehouse
+
+**Incremental Ingestion Job Runs**
+
+
+
+**Bronze Layer — Raw Ingested Tables**
+
+
+
+**Gold Layer — Analytical Tables**
+
+
+
+**Neon-to-Bronze Incremental Ingestion Notebook**
+
+
+
+### 3. AWS S3 — Gold Data Exports
+
+**Gold Export Structure in S3**
+
+
+
+**Parquet Files in S3**
+
 
 
 ---
